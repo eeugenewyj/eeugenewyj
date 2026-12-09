@@ -24,6 +24,12 @@
 .ctf-feature .tags { margin-block: 20px 24px; }
 .ctf-feature .tags > span { font-size: .75rem; }
 .ctf-feature .button { font-size: .875rem; }
+.ctf-result-image { margin: 0; min-width: 0; }
+.ctf-result-image > a { display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.ctf-result-image img { display: block; width: 100%; height: auto; }
+.ctf-result-image figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 12px; color: var(--muted); font-size: .8125rem; line-height: 1.7; }
+.ctf-result-image figcaption a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.ctf-result-image figcaption a:hover { color: var(--accent); }
 .ctf-video { aspect-ratio: 16 / 9; position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: linear-gradient(#111410c9, #111410ee), url('./images/shiftchange-dns-queries.png') center / cover; color: #eef0e8; }
 .ctf-video iframe { width: 100%; height: 100%; border: 0; display: block; }
 .video-play { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 18px; align-items: center; justify-content: center; padding: 25px; color: #eef0e8; background: transparent; border: 0; }
