@@ -59,7 +59,7 @@ if (menuButton && header && nav) {
 
 // Native details remain usable without JavaScript or when reduced motion is requested.
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-document.querySelectorAll(".experience-item, .project-item").forEach((details) => {
+document.querySelectorAll(".experience-item, .project-item, .ctf-entry").forEach((details) => {
   const summary = details.querySelector("summary");
   let animation = null;
   let targetOpen = details.open;
@@ -92,6 +92,84 @@ document.querySelectorAll(".experience-item, .project-item").forEach((details) =
   // Keep the target state in sync when the browser toggles details without animation.
   details.addEventListener("toggle", () => {
     if (!animation) targetOpen = details.open;
+  });
+});
+
+// Shared video configuration serves the CTF card and its standalone walkthrough.
+if (document.querySelector("[data-ctf-video]")) {
+  import("./ctf-media.js").then(({ ctfMedia }) => {
+    document.querySelectorAll("[data-ctf-video]").forEach((container) => {
+      const entry = ctfMedia[container.dataset.ctfVideo];
+      if (!entry?.youtubeUrl) return;
+      const video = parseYouTubeUrl(entry.youtubeUrl);
+      if (!video) return;
+
+      const play = document.createElement("button");
+      play.className = "video-play";
+      play.type = "button";
+      play.setAttribute("aria-label", `Play ${container.dataset.videoTitle}`);
+      const symbol = document.createElement("span");
+      symbol.className = "video-play-symbol";
+      symbol.setAttribute("aria-hidden", "true");
+      const label = document.createElement("span");
+      label.className = "video-play-label";
+      label.textContent = "Watch the video walkthrough";
+      play.append(symbol, label);
+      container.replaceChildren(play);
+      container.dataset.videoReady = "true";
+
+      play.addEventListener("click", () => {
+        const frame = document.createElement("iframe");
+        frame.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0${video.start ? `&start=${video.start}` : ""}`;
+        frame.title = container.dataset.videoTitle || "CTF video walkthrough";
+        frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+        container.replaceChildren(frame);
+        frame.focus();
+      });
+
+      const disclosure = container.closest(".ctf-entry");
+      disclosure?.addEventListener("toggle", () => {
+        if (!disclosure.open && container.querySelector("iframe")) container.replaceChildren(play);
+      });
+
+      const watchLink = document.querySelector(`[data-video-link="${container.dataset.ctfVideo}"]`);
+      if (watchLink) {
+        watchLink.href = `https://www.youtube.com/watch?v=${video.id}`;
+        watchLink.hidden = false;
+      }
+    });
+  }).catch(() => { /* The article and pending-video label remain available offline. */ });
+}
+
+function parseYouTubeUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return null;
+    const host = url.hostname.toLowerCase();
+    const allowed = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com"];
+    if (!allowed.includes(host)) return null;
+    const parts = url.pathname.split("/").filter(Boolean);
+    const id = host === "youtu.be" ? parts[0] : (url.searchParams.get("v") || (["embed", "shorts", "live"].includes(parts[0]) ? parts[1] : null));
+    if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+    const time = url.searchParams.get("start") || url.searchParams.get("t") || "";
+    const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(time);
+    const start = /^\d+$/.test(time) ? Number(time) : (match ? Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0) : 0);
+    return { id, start: Number.isSafeInteger(start) ? start : 0 };
+  } catch { return null; }
+}
+
+document.querySelectorAll(".code-copy").forEach((button) => {
+  if (!navigator.clipboard?.writeText) return;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    const code = button.closest(".walkthrough-code").querySelector("code");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copied";
+    } catch { button.textContent = "Copy unavailable"; }
+    setTimeout(() => { button.textContent = "Copy"; }, 2000);
   });
 });
 

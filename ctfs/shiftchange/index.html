@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111410">
+  <meta name="description" content="An author’s walkthrough of Shift Change, a CyberBlitz 2026 finals network forensics challenge: DNS fragments, boot-session correlation, Base32 decoding, and record verification.">
+  <title>Shift Change Walkthrough — Eugene</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/ctfs.css">
+  <script src="../../assets/script.js" defer></script>
+</head>
+<body class="walkthrough-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="../../" aria-label="Eugene, home"><span class="wordmark-symbol" aria-hidden="true">e<span>.</span></span><span>eeugenewyj<span class="wordmark-slash"> /</span></span></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="../../#projects">Projects</a><a href="../../#ctfs">CTFs</a><a href="../../#experience">Experience</a><a href="../../#toolkit">Tookits</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-social" href="https://github.com/eeugenewyj" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg></a>
+        <a class="header-social" href="https://www.linkedin.com/in/eugenewyj/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#linkedin"></use></svg></a>
+        <a class="resume-button" aria-label="Download résumé" href="../../assets/documents/resume-eugene.pdf" download="Eugene-Resume.pdf"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#download"></use></svg><span><span class="resume-long-label">Download </span>résumé</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false" hidden><svg class="icon menu-icon" aria-hidden="true"><use href="../../assets/icons.svg#menu"></use></svg><svg class="icon close-icon" aria-hidden="true"><use href="../../assets/icons.svg#close"></use></svg></button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" hidden><svg class="icon theme-sun" aria-hidden="true"><use href="../../assets/icons.svg#sun"></use></svg><svg class="icon theme-moon" aria-hidden="true"><use href="../../assets/icons.svg#moon"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="container walkthrough-main" id="main">
+    <a class="text-link case-back" href="../../#ctfs">Back to CTF experiences</a>
+    <div class="walkthrough-hero"><p class="eyebrow">CYBERBLITZ 2026 FINALS / AUTHOR WALKTHROUGH</p><h1>Shift Change<span class="accent">.</span></h1><p class="walkthrough-deck">Reconstructing a missing maintenance record from DNS fragments and controller boot logs.</p><div class="tags"><span>Network forensics</span><span>DNS</span><span>Wireshark</span><span>Python</span></div></div>
+    <div class="walkthrough-layout"><article class="walkthrough-content" aria-label="Shift Change investigation"><section id="overview" aria-labelledby="overview-title"><h2 id="overview-title">The investigation</h2>
+<p>The night shift insists the building controller did nothing unusual. The maintenance team disagrees: a confidential record disappeared from its queue, and an unscheduled reboot interrupted the export.</p>
+<p>Players receive <code>traffic.pcap</code> and <code>controller-boot.log</code>. The missing maintenance record was exported as Base32 fragments inside DNS query names. Recovery depends on connecting those queries to the controller’s two boot sessions.</p>
+<div class="walkthrough-video"><div class="ctf-video" data-ctf-video="shiftchange" data-video-title="Shift Change video walkthrough"><div class="video-pending"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#play"></use></svg><strong>Shift Change</strong><a href="https://www.youtube.com/watch?v=sIJ82Y8rxd8" target="_blank" rel="noopener noreferrer">Watch the video on YouTube</a></div></div><div class="walkthrough-video-caption"><span>Watch the demonstration, or follow the written investigation below.</span><a class="text-link" data-video-link="shiftchange" href="https://www.youtube.com/watch?v=sIJ82Y8rxd8" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></div></div>
+<aside class="investigation-note"><strong>The central mechanic</strong><p>The compressed export continues across a reboot, while the fragment counter restarts at zero. A fragment’s identity is the pair <strong>(boot session, sequence number)</strong>.</p></aside></section><section id="controller" aria-labelledby="controller-title"><h2 id="controller-title">Identify the controller and resolver</h2>
+<p>Begin with <code>controller-boot.log</code>. The first boot entries describe two controllers. These entries establish host identities, but the later export events tell us which one matches the missing record.</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Controller boot log</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>2026-11-08T03:58:55Z BOOT controller=ctrl-12 ip=10.24.8.77 boot_id=99120001 reason=scheduled
+2026-11-08T03:59:00Z BOOT controller=ctrl-07 ip=10.24.8.42 boot_id=8ac10001 reason=scheduled</code></pre></div>
+<p>The <code>SPOOL_OPEN</code> event associates record <code>mnt-482</code> with <code>ctrl-07</code>. A watchdog restart and a resume event follow for that same controller and record.</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Export and restart events</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>2026-11-08T03:59:04Z SPOOL_OPEN controller=ctrl-07 record=mnt-482 route=archive.sync.facility.test codec=base32+zlib chunk_bytes=12 counter_scope=boot
+2026-11-08T04:00:48Z WATCHDOG controller=ctrl-07 event=unexpected-restart spool=persistent
+2026-11-08T04:01:04Z SPOOL_RESUME controller=ctrl-07 record=mnt-482 counter=0000 spool_cursor=retained compressor=resume</code></pre></div>
+<p>Those events match the scenario: an export interrupted by an unscheduled reboot. The boot entry maps <code>ctrl-07</code> to <strong>10.24.8.42</strong>. The network event supplies its resolver:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Resolver from the log</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>2026-11-08T03:59:02Z NETWORK controller=ctrl-07 resolver=10.24.8.53</code></pre></div>
+<p>Use the controller’s source address and the resolver’s destination address to focus on traffic travelling from the controller to its resolver.</p>
+</section><section id="dns-filter" aria-labelledby="dns-filter-title"><h2 id="dns-filter-title">Isolate the archive DNS queries</h2>
+<p>The <code>SPOOL_OPEN</code> event identifies the archive route as <code>archive.sync.facility.test</code>. Combine it with the controller’s source address, the resolver’s destination address, and the query/response flag:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Wireshark display filter</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>ip.src == 10.24.8.42 &amp;&amp;
+ip.dst == 10.24.8.53 &amp;&amp;
+dns.flags.response == 0 &amp;&amp;
+dns.qry.name contains &quot;.archive.sync.facility.test&quot;</code></pre></div><div class="walkthrough-table-wrap"><table><thead><tr><th scope="col">Condition</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>ip.src == 10.24.8.42</code></td><td>Select traffic sent by the target controller.</td></tr><tr><td><code>ip.dst == 10.24.8.53</code></td><td>Select traffic sent to the resolver.</td></tr><tr><td><code>dns.flags.response == 0</code></td><td>Keep DNS queries. A value of 1 identifies responses.</td></tr><tr><td><code>dns.qry.name contains …</code></td><td>Keep names carrying the archive route from the log.</td></tr></tbody></table></div>
+<p>DNS responses repeat the original question and provide no additional fragments. The source and destination IP conditions already exclude resolver replies in this capture; the response flag makes the intended query selection explicit.</p>
+<div class="checkpoint"><span>Checkpoint</span> 32 matching queries</div><figure class="evidence-figure"><a href="../../assets/images/shiftchange-dns-queries.png" target="_blank" rel="noopener noreferrer" aria-label="Open the DNS packet capture image at full resolution"><img src="../../assets/images/shiftchange-dns-queries.png" width="1333" height="599" loading="lazy" alt="Wireshark archive DNS queries from 10.24.8.42 to 10.24.8.53. The capture shows out-of-order hexadecimal fragment numbers, retries, and counters reused after the reboot."></a><figcaption><span>The filtered capture supplied with this walkthrough. Query names contain the fragment numbers and encoded payloads.</span><a href="../../assets/images/shiftchange-dns-queries.png" target="_blank" rel="noopener noreferrer">Open full-resolution image</a></figcaption></figure>
+<p>This selection excludes background lookups such as <code>portal.facility.test</code>, health telemetry under <code>health.sync.facility.test</code>, and archive queries from the other controller. Filtering the domain alone would include that other controller’s data.</p>
+<p>The screenshot filters the displayed Info column. The expression above uses <code>dns.qry.name</code> directly, so the selection targets the protocol field carrying the query name.</p>
+</section><section id="boot-sessions" aria-labelledby="boot-sessions-title"><h2 id="boot-sessions-title">Split the evidence into two boots</h2>
+<p>The target controller has two boot IDs in the log. Use their timestamps as session boundaries:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Target controller boot events</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>2026-11-08T03:59:00Z BOOT controller=ctrl-07 ip=10.24.8.42 boot_id=8ac10001 reason=scheduled
+2026-11-08T04:01:00Z BOOT controller=ctrl-07 ip=10.24.8.42 boot_id=8ac10002 reason=watchdog</code></pre></div><div class="walkthrough-table-wrap"><table><thead><tr><th scope="col">Boot ID</th><th scope="col">UTC window</th></tr></thead><tbody><tr><td><code>8ac10001</code></td><td>From 03:59:00 until before 04:01:00 on 8 November 2026.</td></tr><tr><td><code>8ac10002</code></td><td>From 04:01:00 onward on 8 November 2026.</td></tr></tbody></table></div><aside class="investigation-note"><strong>Boot IDs come from the log</strong><p>DNS queries do not carry these boot IDs. Assign each packet to the most recent target-controller boot preceding its capture timestamp.</p></aside>
+<p>To inspect the first boot in Wireshark, append the following conditions to the complete query filter:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Boot 1 time conditions</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>&amp;&amp; frame.time &gt;= &quot;2026-11-08T03:59:00Z&quot;
+&amp;&amp; frame.time &lt; &quot;2026-11-08T04:01:00Z&quot;</code></pre></div><p>For the second boot, append:</p><div class="walkthrough-code"><div class="code-toolbar"><span>Boot 2 time condition</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>&amp;&amp; frame.time &gt;= &quot;2026-11-08T04:01:00Z&quot;</code></pre></div>
+<p>The explicit <code>Z</code> denotes UTC. Wireshark’s current <a href="https://www.wireshark.org/docs/man-pages/wireshark-filter.html" target="_blank" rel="noopener noreferrer">display-filter reference</a> documents timezone-qualified ISO 8601 date comparisons; omitting the timezone uses local time.</p>
+<div class="checkpoint"><span>Checkpoint</span> 16 matching queries in each boot</div></section><section id="fragment-labels" aria-labelledby="fragment-labels-title"><h2 id="fragment-labels-title">Read the fragment number and payload</h2>
+<p>Each matching query carries a hexadecimal sequence number followed by a Base32 payload label and the archive route:</p>
+<div class="query-anatomy" aria-label="DNS query structure: hexadecimal sequence, Base32 payload, then archive route"><div><code>0000</code><small>Hex sequence</small></div><span aria-hidden="true">.</span><div><code>pdni2uwbjibtcef564vq</code><small>Base32 payload</small></div><span aria-hidden="true">.</span><div><code>archive.sync.facility.test</code><small>Archive route</small></div></div>
+<p>Convert the first label numerically in base 16. For example, <code>000a</code> represents decimal 10:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Python</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>sequence = int(sequence_label, 16)</code></pre></div>
+<p>The export metadata explains the second label:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Encoding contract from SPOOL_OPEN</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>codec=base32+zlib chunk_bytes=12 counter_scope=boot</code></pre></div>
+<p>The payload labels encode chunks of one zlib-compressed record, with up to 12 decoded bytes per chunk. The fragment sequence is scoped to its boot session.</p>
+<p>Capture timestamps are ordered, but fragment numbers are deliberately jumbled:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Observed order versus reconstruction order</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>Captured: 0001, 0002, 0003, 0000, 0005, 0006, 0007, 0004 ...
+Required: 0000, 0001, 0002, 0003, 0004, 0005, 0006, 0007 ...</code></pre></div><p>Use the sequence embedded in the query name to order fragments. Wireshark’s packet number and the DNS transaction ID identify different things.</p></section><section id="decode" aria-labelledby="decode-title"><h2 id="decode-title">Decode, deduplicate, and check for gaps</h2>
+<p>Decode each payload label separately. The labels omit Base32 padding, so restore enough <code>=</code> characters to make the encoded length a multiple of eight. Uppercase the label for Python’s default decoder.</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Python · decode one payload label</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>import base64
+
+decoded = base64.b32decode(
+    label.upper() + &quot;=&quot; * (-len(label) % 8)
+)</code></pre></div>
+<p>Store the decoded bytes using both boot ID and sequence number. An identical repeat within a boot is a retry. Conflicting bytes for the same sequence within one boot indicate an error.</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Python · store fragments by session</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>fragments = {
+    &quot;8ac10001&quot;: {},
+    &quot;8ac10002&quot;: {},
+}
+
+session = fragments[boot_id]
+
+if sequence in session:
+    if session[sequence] != decoded:
+        raise ValueError(&quot;Conflicting fragment within one boot&quot;)
+    # Identical bytes: this query is a retry.
+else:
+    session[sequence] = decoded</code></pre></div>
+<p>The same sequence in another boot is a separate fragment. Using only the sequence number as a global dictionary key would overwrite bytes from the earlier boot.</p>
+<div class="walkthrough-table-wrap"><table><thead><tr><th scope="col">Boot ID</th><th scope="col">Queries</th><th scope="col">Retries</th><th scope="col">Unique fragments</th><th scope="col">Range</th></tr></thead><tbody><tr><td><code>8ac10001</code></td><td>16</td><td>2</td><td>14</td><td><code>0000–000d</code></td></tr><tr><td><code>8ac10002</code></td><td>16</td><td>2</td><td>14</td><td><code>0000–000d</code></td></tr></tbody></table></div><p>Before joining the chunks, check that each boot has every sequence from zero to its highest observed value:</p><div class="walkthrough-code"><div class="code-toolbar"><span>Python · reject missing fragments</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>for boot_id, session in fragments.items():
+    if not session:
+        raise ValueError(f&quot;No fragments for {boot_id}&quot;)
+
+    expected = set(range(max(session) + 1))
+    missing = expected - set(session)
+
+    if missing:
+        raise ValueError(f&quot;Missing fragments in {boot_id}: {missing}&quot;)</code></pre></div></section><section id="reconstruct" aria-labelledby="reconstruct-title"><h2 id="reconstruct-title">Reconstruct one compressed stream</h2>
+<p>Sort the fragments numerically within each boot. Concatenate the first boot’s decoded bytes, followed by the second boot’s bytes, and decompress the complete stream once.</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Python · join both sessions</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>import zlib
+
+compressed = b&quot;&quot;.join(
+    fragments[boot_id][sequence]
+    for boot_id in [&quot;8ac10001&quot;, &quot;8ac10002&quot;]
+    for sequence in sorted(fragments[boot_id])
+)
+
+recovered = zlib.decompress(compressed)</code></pre></div>
+<p>The <code>SPOOL_RESUME</code> fields explain the continuation:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Persistent export state</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>spool_cursor=retained compressor=resume</code></pre></div>
+<p>The controller retained its position in the compressed export. The fragment counter restarted, while the compressor continued. Both boots therefore contribute to the same compressed record.</p>
+<div class="stream-flow" aria-label="Join boot one and boot two in order, then decompress once"><div><strong>Boot 1</strong><small>14 unique fragments</small></div><span aria-hidden="true">+</span><div><strong>Boot 2</strong><small>14 unique fragments</small></div><span aria-hidden="true">→</span><div><strong>zlib</strong><small>Decompress once</small></div></div>
+<div class="checkpoint"><span>Checkpoint</span> 335 compressed bytes → 666 bytes of JSON</div></section><section id="verify" aria-labelledby="verify-title"><h2 id="verify-title">Verify the record and recover the flag</h2>
+<p>The boot log provides the expected size and SHA-256 digest of the uncompressed record:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Digest from the log</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>SPOOL_DIGEST controller=ctrl-07 record=mnt-482 bytes=666 sha256=d9e047005bc708299290b4dca4c4fdbf478739803a7f42eef807b0f1e6260bbb</code></pre></div>
+<p>Compare both values against the recovered bytes before parsing the JSON. Then read the <code>service_credential</code> field:</p>
+<div class="walkthrough-code"><div class="code-toolbar"><span>Python · integrity checks and extraction</span><button type="button" class="code-copy" hidden>Copy</button></div><pre><code>import hashlib
+import json
+
+assert len(recovered) == 666
+assert hashlib.sha256(recovered).hexdigest() == (
+    &quot;d9e047005bc708299290b4dca4c4fdbf&quot;
+    &quot;478739803a7f42eef807b0f1e6260bbb&quot;
+)
+
+record = json.loads(recovered)
+print(record[&quot;service_credential&quot;])</code></pre></div>
+<p>A matching digest confirms the exact record described by the log, including the ordering and content of its reconstructed bytes.</p>
+<details class="solution-details"><summary>Reveal the recovered flag <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#plus"></use></svg></summary><div class="solution-content"><div class="flag-value">CYBLTZ2026{5HiF75HiF75HiF75HiF75HiF7CCC}</div></div></details>
+</section><section id="takeaways" aria-labelledby="takeaways-title"><h2 id="takeaways-title">What this challenge teaches</h2>
+<ul><li><strong>Correlate independent evidence.</strong> The boot log supplies host identity, encoding metadata, session boundaries, and an integrity check; the packet capture supplies the fragments.</li><li><strong>Keep identifiers in context.</strong> A counter can be unique within a session and reused after a restart.</li><li><strong>Separate retries from new data.</strong> Compare bytes when deduplicating, and preserve the boot boundary.</li><li><strong>Verify the final result.</strong> Successful decompression is useful, and the expected length and SHA-256 establish that the exact record was recovered.</li></ul>
+<h3>References</h3><ul><li><a href="https://www.wireshark.org/docs/dfref/d/dns.html" target="_blank" rel="noopener noreferrer">Wireshark DNS display-filter fields</a></li><li><a href="https://www.wireshark.org/docs/man-pages/wireshark-filter.html" target="_blank" rel="noopener noreferrer">Wireshark display-filter syntax and date comparisons</a></li></ul>
+<div class="walkthrough-end"><a class="button button-outline" href="../../#ctfs">Back to CTF experiences</a><a class="text-link" href="#main">Back to top</a></div>
+</section></article></div>
+  </main>
+  <footer class="site-footer container"><a class="footer-name" href="../../">Eugene<span class="accent">.</span> <span class="muted">/ eeugenewyj</span></a><span class="footer-availability"><span class="status-dot" aria-hidden="true"></span> Currently looking for internship opportunities</span><div class="footer-links"><a class="text-link" href="mailto:eugene.ong2002@gmail.com">Email me <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#mail"></use></svg></a><a class="text-link" href="#main">Back to top <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow-up"></use></svg></a></div></footer>
+</body>
+</html>
