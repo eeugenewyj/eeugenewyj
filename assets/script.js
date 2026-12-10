@@ -95,11 +95,17 @@ document.querySelectorAll(".experience-item, .project-item, .ctf-entry").forEach
   });
 });
 
-// Shared video configuration serves the CTF card and its standalone walkthrough.
-if (document.querySelector("[data-ctf-video]")) {
-  import("./ctf-media.js").then(({ ctfMedia }) => {
-    document.querySelectorAll("[data-ctf-video]").forEach((container) => {
-      const entry = ctfMedia[container.dataset.ctfVideo];
+// Load only the media configuration used by this page; both entry types share a player.
+setupVideos("[data-ctf-video]", "ctfVideo", () => import("./ctf-media.js").then(({ ctfMedia }) => ctfMedia));
+setupVideos("[data-project-video]", "projectVideo", () => import("./project-media.js").then(({ projectMedia }) => projectMedia));
+
+function setupVideos(selector, datasetKey, loadMedia) {
+  const containers = document.querySelectorAll(selector);
+  if (!containers.length) return;
+  loadMedia().then((media) => {
+    containers.forEach((container) => {
+      const key = container.dataset[datasetKey];
+      const entry = media[key];
       if (!entry?.youtubeUrl) return;
       const video = parseYouTubeUrl(entry.youtubeUrl);
       if (!video) return;
@@ -113,7 +119,13 @@ if (document.querySelector("[data-ctf-video]")) {
       symbol.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
       label.className = "video-play-label";
-      label.textContent = "Watch the video walkthrough";
+      label.textContent = container.dataset.videoLabel || "Watch the video walkthrough";
+      if (container.dataset.videoHeading) {
+        const heading = document.createElement("strong");
+        heading.className = "video-heading";
+        heading.textContent = container.dataset.videoHeading;
+        play.append(heading);
+      }
       play.append(symbol, label);
       container.replaceChildren(play);
       container.dataset.videoReady = "true";
@@ -121,7 +133,7 @@ if (document.querySelector("[data-ctf-video]")) {
       play.addEventListener("click", () => {
         const frame = document.createElement("iframe");
         frame.src = `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0${video.start ? `&start=${video.start}` : ""}`;
-        frame.title = container.dataset.videoTitle || "CTF video walkthrough";
+        frame.title = container.dataset.videoTitle || "Video demonstration";
         frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
         frame.allowFullscreen = true;
         frame.referrerPolicy = "strict-origin-when-cross-origin";
@@ -129,16 +141,15 @@ if (document.querySelector("[data-ctf-video]")) {
         frame.focus();
       });
 
-      const disclosure = container.closest(".ctf-entry");
+      const disclosure = container.closest(".ctf-entry, .project-item");
       disclosure?.addEventListener("toggle", () => {
         if (!disclosure.open && container.querySelector("iframe")) container.replaceChildren(play);
       });
 
-      const watchLink = document.querySelector(`[data-video-link="${container.dataset.ctfVideo}"]`);
-      if (watchLink) {
+      document.querySelectorAll(`[data-video-link="${key}"]`).forEach((watchLink) => {
         watchLink.href = `https://www.youtube.com/watch?v=${video.id}`;
         watchLink.hidden = false;
-      }
+      });
     });
   }).catch(() => { /* The article and pending-video label remain available offline. */ });
 }
