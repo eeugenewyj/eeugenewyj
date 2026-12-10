@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111410">
+  <meta name="description" content="SecureAudit, an ICT2214 application security project combining an HTML crawler, configurable security checks, PHP source analysis, and a Random Forest classifier.">
+  <title>SecureAudit — Eugene’s Projects</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/ctfs.css">
+  <link rel="stylesheet" href="../../assets/projects.css">
+  <script src="../../assets/script.js" defer></script>
+</head>
+<body class="project-case">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="../../" aria-label="Eugene, home"><span class="wordmark-symbol" aria-hidden="true">e<span>.</span></span><span>eeugenewyj<span class="wordmark-slash"> /</span></span></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="../../#projects" aria-current="page">Projects</a><a href="../../#ctfs">CTFs</a><a href="../../#experience">Experience</a><a href="../../#toolkit">Tookits</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-social" href="https://github.com/eeugenewyj" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg></a>
+        <a class="header-social" href="https://www.linkedin.com/in/eugenewyj/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#linkedin"></use></svg></a>
+        <a class="resume-button" aria-label="Download résumé" href="../../assets/documents/resume-eugene.pdf" download="Eugene-Resume.pdf"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#download"></use></svg><span><span class="resume-long-label">Download </span>résumé</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false" hidden><svg class="icon menu-icon" aria-hidden="true"><use href="../../assets/icons.svg#menu"></use></svg><svg class="icon close-icon" aria-hidden="true"><use href="../../assets/icons.svg#close"></use></svg></button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" hidden><svg class="icon theme-sun" aria-hidden="true"><use href="../../assets/icons.svg#sun"></use></svg><svg class="icon theme-moon" aria-hidden="true"><use href="../../assets/icons.svg#moon"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="container walkthrough-main" id="main">
+    <a class="text-link case-back" href="../../#project-secureaudit">Back to projects</a>
+    <div class="walkthrough-hero">
+      <p class="eyebrow">SCHOOL PROJECT / ICT2214 APPLICATION SECURITY</p>
+      <h1>SecureAudit<span class="accent">.</span></h1>
+      <p class="walkthrough-deck">Exploring application security through web crawling, PHP source analysis, and findings that explain what needs review.</p>
+      <div class="tags"><span>Web security</span><span>Static analysis</span><span>Python</span><span>Machine learning</span></div>
+      <div class="project-actions"><a class="button button-primary" href="https://github.com/eeugenewyj/ICT-2214-SecureAudit" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>View source code</a><a class="text-link" href="#workflow">Explore the workflow</a></div>
+    </div>
+
+    <article class="walkthrough-layout walkthrough-content" aria-label="SecureAudit project overview">
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">The project</h2>
+        <p>SecureAudit is a school project exploring two ways to surface potential application security issues: inspecting pages retrieved from a website and analyzing PHP source supplied directly by a reviewer.</p>
+        <p>The HTML crawler provides discovery, configurable pattern checks, and JSON reporting through a desktop interface or CLI. A separate Flask application combines PHP security rules with a machine-learning classifier. Both workflows present findings to guide further investigation.</p>
+      </section>
+
+      <section id="workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">Two analysis paths</h2>
+        <figure class="audit-visual" aria-labelledby="audit-page-title">
+          <figcaption id="audit-page-title">SECUREAUDIT / WORKFLOW OVERVIEW</figcaption>
+          <div class="audit-visual-lanes"><div><span>Web pages</span><strong>HTML crawler</strong><small>Discover pages and inspect markup, response headers, cookies, and referenced resources.</small></div><div><span>PHP source</span><strong>Rules + ML</strong><small>Match security patterns, extract code features, and add a model prediction when available.</small></div></div>
+          <div class="audit-visual-output"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#file"></use></svg><div><strong>Review the findings</strong><small>Inspect indicators, severity, and remediation guidance. Export crawler results as JSON.</small></div></div>
+        </figure>
+        <h3>HTML crawler</h3>
+        <p>The crawler normalizes discovered URLs, follows links within the target domain, and uses configurable wordlists for directory and file discovery. Retrieved HTML is checked against patterns for XSS, CSRF, and SQL injection indicators.</p>
+        <p>Additional checks inspect security headers, cookie attributes, third-party script and stylesheet references, and resources loaded over HTTP. The Tkinter interface presents results and recommendations, with a JSON export for later review.</p>
+        <h3>PHP source analyzer</h3>
+        <p>A reviewer submits PHP code to the Flask interface. A shared pattern registry drives rule matching and feature extraction. Features include pattern counts, code length, variable usage, user-input references, and database-operation references.</p>
+        <p>When a compatible model is available, a scikit-learn Random Forest adds a prediction alongside the rule results. Rule findings retain their matched pattern, CWE and OWASP mapping, remediation priority, and suggested fix. If the model cannot load, rule-based analysis remains available.</p>
+      </section>
+
+      <section id="findings" aria-labelledby="findings-title">
+        <h2 id="findings-title">Making findings useful</h2>
+        <dl class="project-decisions">
+          <div><dt>Explain why something was flagged</dt><dd>The PHP rules associate a matched code pattern with a security category and remediation guidance. Reviewers can inspect the indicator and the suggested secure alternative rather than relying only on an overall score.</dd></div>
+          <div><dt>Keep incomplete scans visible</dt><dd>Crawler reports distinguish completed, partial, and failed runs. Only successfully analyzed HTML pages count toward the scanned-page total; request errors and skipped content remain in the report.</dd></div>
+          <div><dt>Treat model findings as review prompts</dt><dd>A model-only vulnerable prediction requests manual review and prevents the interface from declaring the submission safe. The model’s probability is kept separate from a claim that a particular exploit has been confirmed.</dd></div>
+        </dl>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">Tech stack</h2>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Technology</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Application logic</th><td>Python</td><td>Crawling, configurable checks, feature extraction, and reporting.</td></tr>
+            <tr><th scope="row">Web retrieval</th><td>Requests, Beautiful Soup</td><td>HTTP requests, HTML parsing, and link discovery.</td></tr>
+            <tr><th scope="row">Desktop interface</th><td>Tkinter, ttk</td><td>Target input, scan results, recommendations, and report export.</td></tr>
+            <tr><th scope="row">PHP analyzer interface</th><td>Flask, HTML, CSS, JavaScript</td><td>Code submission and presentation of analysis results.</td></tr>
+            <tr><th scope="row">Machine learning</th><td>scikit-learn, NumPy</td><td>Feature preprocessing, Random Forest classification, and evaluation.</td></tr>
+            <tr><th scope="row">Configuration &amp; tests</th><td>JSON, unittest</td><td>Pattern and wordlist configuration, structured reports, and offline regression checks.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="evaluation" aria-labelledby="evaluation-title">
+        <h2 id="evaluation-title">Evaluation and reliability</h2>
+        <p>The training workflow deduplicates examples and separates related templates between training and test sets. Grouped cross-validation keeps templates within a single fold and fits preprocessing inside each fold to reduce evaluation leakage.</p>
+        <p>Saved model metadata includes evaluation results and hashes of the dataset and training sources. The repository includes regression checks for stale model artefacts, incompatible feature schemas, model-only findings, URL handling, and incomplete scan reporting.</p>
+        <p>The bundled dataset is small and synthetic, so its metrics do not establish real-world detection accuracy. A wider set of independently reviewed examples would be needed to assess generalization.</p>
+      </section>
+
+      <section id="scope" aria-labelledby="scope-title">
+        <h2 id="scope-title">What the results establish</h2>
+        <p>The web crawler examines what the server returns; it cannot inspect server-side PHP that has not been supplied as source. Its markup and configuration checks identify indicators for investigation, while the PHP analyzer reviews submitted code without executing it.</p>
+        <p>Pattern matching and code features cannot establish every execution path, sanitization behavior, or application context. Findings need manual validation, and a run with no findings does not prove that an application is secure.</p>
+        <p>The project brings together web discovery, explainable detection rules, machine learning, and report design, with a focus on making the output useful for a reviewer.</p>
+      </section>
+    </article>
+
+    <div class="walkthrough-end"><a class="button button-outline" href="../../#project-secureaudit">Back to projects</a><a class="text-link" href="https://github.com/eeugenewyj/ICT-2214-SecureAudit" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>Explore the repository</a></div>
+  </main>
+  <footer class="site-footer container"><a class="footer-name" href="../../">Eugene<span class="accent">.</span> <span class="muted">/ eeugenewyj</span></a><span class="footer-availability"><span class="status-dot" aria-hidden="true"></span> Currently looking for internship opportunities</span><div class="footer-links"><a class="text-link" href="mailto:eugene.ong2002@gmail.com">Email me <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#mail"></use></svg></a><a class="text-link" href="#main">Back to top <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow-up"></use></svg></a></div></footer>
+</body>
+</html>
