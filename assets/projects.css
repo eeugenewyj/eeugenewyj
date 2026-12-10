@@ -47,6 +47,11 @@
 .audit-visual-output { display: flex; align-items: center; gap: 16px; border-top: 1px dashed var(--line); padding-top: 24px; margin-top: 24px; }
 .audit-visual-output > .icon { color: var(--accent); width: 28px; height: 28px; flex-shrink: 0; }
 .project-case .audit-visual { margin-block: 28px; max-width: 900px; }
+.project-screenshot { margin: 0; min-width: 0; }
+.project-screenshot > a { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #0f172a; }
+.project-screenshot img { display: block; width: 100%; height: auto; }
+.project-screenshot figcaption { margin-top: 12px; font-size: .875rem; line-height: 1.8; color: var(--muted); }
+.project-case .project-screenshot { max-width: 760px; margin-block: 28px; }
 
 @media (max-width: 1000px) {
   .project-feature { gap: 26px; padding: 26px; }

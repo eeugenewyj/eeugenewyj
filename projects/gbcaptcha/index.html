@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111410">
+  <meta name="description" content="gbCaptcha, a custom game-based CAPTCHA built for an ICT2216 e-commerce project, with React canvas mini-games, server-side shot verification, and single-use tokens.">
+  <title>gbCaptcha — Eugene’s Projects</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/ctfs.css">
+  <link rel="stylesheet" href="../../assets/projects.css">
+  <script src="../../assets/script.js" defer></script>
+</head>
+<body class="project-case">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="../../" aria-label="Eugene, home"><span class="wordmark-symbol" aria-hidden="true">e<span>.</span></span><span>eeugenewyj<span class="wordmark-slash"> /</span></span></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="../../#projects" aria-current="page">Projects</a><a href="../../#ctfs">CTFs</a><a href="../../#experience">Experience</a><a href="../../#toolkit">Tookits</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-social" href="https://github.com/eeugenewyj" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg></a>
+        <a class="header-social" href="https://www.linkedin.com/in/eugenewyj/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#linkedin"></use></svg></a>
+        <a class="resume-button" aria-label="Download résumé" href="../../assets/documents/resume-eugene.pdf" download="Eugene-Resume.pdf"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#download"></use></svg><span><span class="resume-long-label">Download </span>résumé</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false" hidden><svg class="icon menu-icon" aria-hidden="true"><use href="../../assets/icons.svg#menu"></use></svg><svg class="icon close-icon" aria-hidden="true"><use href="../../assets/icons.svg#close"></use></svg></button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" hidden><svg class="icon theme-sun" aria-hidden="true"><use href="../../assets/icons.svg#sun"></use></svg><svg class="icon theme-moon" aria-hidden="true"><use href="../../assets/icons.svg#moon"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="container walkthrough-main" id="main">
+    <a class="text-link case-back" href="../../#project-gbcaptcha">Back to projects</a>
+    <div class="walkthrough-hero">
+      <p class="eyebrow">SCHOOL PROJECT / ICT2216 SECURE SOFTWARE DEVELOPMENT</p>
+      <h1>gbCaptcha<span class="accent">.</span></h1>
+      <p class="walkthrough-deck">A custom CAPTCHA built for our e-commerce website, combining a sports mini-game with verification on the server.</p>
+      <div class="tags"><span>TypeScript</span><span>React</span><span>HTML Canvas</span><span>Challenge–response</span></div>
+      <div class="project-actions"><a class="button button-primary" href="https://github.com/eeugenewyj/gbCaptcha" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>View source code</a><a class="text-link" href="#workflow">Explore the verification flow</a></div>
+    </div>
+
+    <article class="walkthrough-layout walkthrough-content" aria-label="gbCaptcha project overview">
+      <section id="context" aria-labelledby="context-title">
+        <h2 id="context-title">Built for our e-commerce project</h2>
+        <p>I built gbCaptcha for Hestia, our team’s furniture e-commerce website for ICT2216 Secure Software Development. It was used in the login flow after repeated failed attempts, adding a challenge before another login request could proceed.</p>
+        <p>The project explores implementing the challenge, verification logic, and token lifecycle within the application. The standalone repository extracts that mechanism into a React widget and a TypeScript API.</p>
+        <figure class="project-screenshot"><a href="../../assets/images/gbcaptcha-preview.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open the gbCaptcha widget screenshot at full size"><img src="../../assets/images/gbcaptcha-preview.jpg" width="1280" height="720" loading="lazy" alt="The standalone gbCaptcha demo showing a basketball, hoop, and instructions to drag the ball to aim and release to shoot."></a><figcaption>The basketball challenge in the standalone demo. The widget randomly selects a basketball free throw or a soccer shot.</figcaption></figure>
+      </section>
+
+      <section id="workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">From a gesture to a verification token</h2>
+        <ol class="project-flow" aria-label="gbCaptcha verification sequence">
+          <li><strong>Issue a challenge</strong><span>The API chooses a game, randomizes its positions, and stores a short-lived challenge.</span></li>
+          <li><strong>Record the drag</strong><span>The canvas samples pointer positions and timestamps from press through release.</span></li>
+          <li><strong>Replay on the server</strong><span>The API validates the trace, derives the launch velocity, and simulates the shot.</span></li>
+          <li><strong>Return a token</strong><span>A scoring shot produces a token for the host application to consume server-side.</span></li>
+        </ol>
+        <p>The client renders the game and animation, but scoring in the browser alone does not grant success. The widget displays verification only after the API returns a token. Rejection, network failure, timeout, and expiry lead to a retry with a fresh challenge.</p>
+      </section>
+
+      <section id="design" aria-labelledby="design-title">
+        <h2 id="design-title">Designing the browser/server boundary</h2>
+        <dl class="project-decisions">
+          <div><dt>Derive the shot from the trace</dt><dd>The verification request contains the challenge ID and movement points, not a client-declared success or launch velocity. The server checks the gesture and derives the shot from its release position before replaying the appropriate game.</dd></div>
+          <div><dt>Check consistency before simulation</dt><dd>Validation covers finite coordinates, the starting position, increasing timestamps, movement limits, and gesture duration. Stationary traces and additional velocity fields are rejected. Browser and server physics constants must agree for valid shots to produce consistent results.</dd></div>
+          <div><dt>Control challenge and token reuse</dt><dd>Challenges are bound to the issuing IP, expire after 30 seconds, and allow one verification attempt. A successful attempt returns a cryptographically random token, also bound to the IP, which expires after 10 minutes and can be consumed once.</dd></div>
+          <div><dt>Bound requests and retained state</dt><dd>The API applies per-IP request limits, a request-body limit, and capped in-memory stores. Expired entries are reclaimed periodically. Forwarded IP headers are untrusted by default, keeping proxy configuration an explicit deployment decision.</dd></div>
+        </dl>
+      </section>
+
+      <section id="integration" aria-labelledby="integration-title">
+        <h2 id="integration-title">Connecting it to the host application</h2>
+        <p>The React widget exposes an <code>onSolved(token)</code> callback. The host application receives that token with the protected action and must validate and consume it on the server before continuing.</p>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Interface</th><th scope="col">Responsibility</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>GET /captcha/challenge</code></th><td>Issue the game parameters, challenge identifier, expiry, and minimum solve time.</td></tr>
+            <tr><th scope="row"><code>POST /captcha/verify</code></th><td>Validate the movement trace and replay the shot before returning a verification token.</td></tr>
+            <tr><th scope="row"><code>consumeToken(token, ip)</code></th><td>An exported server function for checking and consuming the token. The standalone API does not expose an HTTP redemption endpoint.</td></tr>
+          </tbody>
+        </table></div>
+        <p>This separates the reusable CAPTCHA mechanism from the website’s login and account logic. The host application remains responsible for enforcing when a valid token is required.</p>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">Tech stack</h2>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Technology</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Language</th><td>TypeScript</td><td>Typed challenge data, movement traces, and browser/server logic.</td></tr>
+            <tr><th scope="row">Widget</th><td>React, HTML Canvas</td><td>Game rendering, mouse and touch interaction, and verification feedback.</td></tr>
+            <tr><th scope="row">API</th><td>Node.js, Fastify</td><td>Challenge issuance, request validation, shot simulation, and token handling.</td></tr>
+            <tr><th scope="row">Development</th><td>Vite, tsx</td><td>Local frontend development, API proxying, and TypeScript execution.</td></tr>
+            <tr><th scope="row">Tests</th><td>Node test runner, React Test Renderer</td><td>Service and route regressions, plus widget state and error handling.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="lessons" aria-labelledby="lessons-title">
+        <h2 id="lessons-title">Verification and lessons learned</h2>
+        <p>The repository includes tests for consistent shots in both games, invalid and stationary traces, replay, exact expiry, storage limits, request limits, and spoofed forwarding headers. Component tests cover success, rejection, timeout, network failure, and expiry recovery.</p>
+        <p>The central lesson is that independently replaying a valid action establishes consistency, not humanity. The physics are public and deterministic, so a script can still generate a coherent scoring trace. This remains a learning proof of concept rather than an independently evaluated bot-detection system.</p>
+        <p>The current stores are process-local and reset when the API restarts. Running multiple API instances would require shared state and atomic token consumption. Those constraints are part of the standalone project’s scope.</p>
+      </section>
+    </article>
+
+    <div class="walkthrough-end"><a class="button button-outline" href="../../#project-gbcaptcha">Back to projects</a><a class="text-link" href="https://github.com/eeugenewyj/gbCaptcha" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>Explore the repository</a></div>
+  </main>
+  <footer class="site-footer container"><a class="footer-name" href="../../">Eugene<span class="accent">.</span> <span class="muted">/ eeugenewyj</span></a><span class="footer-availability"><span class="status-dot" aria-hidden="true"></span> Currently looking for internship opportunities</span><div class="footer-links"><a class="text-link" href="mailto:eugene.ong2002@gmail.com">Email me <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#mail"></use></svg></a><a class="text-link" href="#main">Back to top <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow-up"></use></svg></a></div></footer>
+</body>
+</html>
