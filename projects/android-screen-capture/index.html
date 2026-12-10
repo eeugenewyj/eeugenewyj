@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111410">
+  <meta name="description" content="An ICT2215 mobile security project exploring Android screen capture inside a tutoring app, with MediaProjection, a foreground service, and PNG frame storage.">
+  <title>Android Screen Capture PoC — Eugene’s Projects</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/ctfs.css">
+  <link rel="stylesheet" href="../../assets/projects.css">
+  <script src="../../assets/script.js" defer></script>
+</head>
+<body class="project-case">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="../../" aria-label="Eugene, home"><span class="wordmark-symbol" aria-hidden="true">e<span>.</span></span><span>eeugenewyj<span class="wordmark-slash"> /</span></span></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="../../#projects" aria-current="page">Projects</a><a href="../../#ctfs">CTFs</a><a href="../../#experience">Experience</a><a href="../../#toolkit">Tookits</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-social" href="https://github.com/eeugenewyj" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg></a>
+        <a class="header-social" href="https://www.linkedin.com/in/eugenewyj/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#linkedin"></use></svg></a>
+        <a class="resume-button" aria-label="Download résumé" href="../../assets/documents/resume-eugene.pdf" download="Eugene-Resume.pdf"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#download"></use></svg><span><span class="resume-long-label">Download </span>résumé</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false" hidden><svg class="icon menu-icon" aria-hidden="true"><use href="../../assets/icons.svg#menu"></use></svg><svg class="icon close-icon" aria-hidden="true"><use href="../../assets/icons.svg#close"></use></svg></button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" hidden><svg class="icon theme-sun" aria-hidden="true"><use href="../../assets/icons.svg#sun"></use></svg><svg class="icon theme-moon" aria-hidden="true"><use href="../../assets/icons.svg#moon"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="container walkthrough-main" id="main">
+    <a class="text-link case-back" href="../../#project-screen-capture">Back to projects</a>
+    <div class="walkthrough-hero">
+      <p class="eyebrow">SCHOOL PROJECT / ICT2215 MOBILE SECURITY</p>
+      <h1>Android Screen Capture PoC<span class="accent">.</span></h1>
+      <p class="walkthrough-deck">A mobile security proof of concept showing how a tutoring app can present a normal interface while also collecting screen images.</p>
+      <div class="tags"><span>Android security</span><span>Kotlin</span><span>MediaProjection</span><span>Screen capture</span></div>
+      <div class="project-actions"><a class="button button-primary" href="#my-work">Explore my work</a></div>
+    </div>
+
+    <article class="walkthrough-layout walkthrough-content" aria-label="Android Screen Capture project overview">
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">The project</h2>
+        <p>Our ICT2215 team used an Android tutoring app as the setting for a mobile malware proof of concept. The app has ordinary tutor, class, and messaging screens alongside monitoring components. My contribution focused on the screen capture module and its integration with app startup.</p>
+        <p>The module uses Android’s MediaProjection API to obtain screen frames after the user approves the system capture prompt. A foreground service receives those frames and saves them as individual PNG screenshots in the app’s storage.</p>
+        <figure class="audit-visual" aria-labelledby="screen-capture-diagram-title"><figcaption id="screen-capture-diagram-title">SCREEN CAPTURE / COMPONENT OVERVIEW</figcaption><div class="audit-visual-lanes"><div><span>Android app</span><strong>Startup &amp; consent</strong><small>Opening the app initiates the capture request through Android’s system prompt.</small></div><div><span>Capture service</span><strong>MediaProjection</strong><small>A foreground service receives frames through an image reader.</small></div></div><div class="audit-visual-output"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#file"></use></svg><div><strong>Screen images</strong><small>The implementation stores frames as PNG screenshots, not an encoded video file.</small></div></div></figure>
+      </section>
+
+      <section id="my-work" aria-labelledby="my-work-title">
+        <h2 id="my-work-title">My contribution</h2>
+        <p>I implemented the first MediaProjection capture service, the permission request flow, and the startup integration. I later refactored and obfuscated the capture-related classes for the project demonstration. The repository’s accessibility logging, network transfer, and server components were developed as part of the wider team project.</p>
+        <p>One design detail matters when describing the result: Android requires a system screen capture approval before MediaProjection starts. The code initiates that request when the app is initialized; it does not silently bypass the prompt.</p>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">Tech stack</h2>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Technology</th><th scope="col">Role in the project</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">App</th><td>Kotlin, Jetpack Compose</td><td>Tutoring app interface and capture flow integration.</td></tr>
+            <tr><th scope="row">Screen capture</th><td>Android MediaProjection, ImageReader</td><td>Request capture approval and receive screen frames.</td></tr>
+            <tr><th scope="row">Background work</th><td>Android foreground service</td><td>Keep the capture component active with a system notification.</td></tr>
+            <tr><th scope="row">Output</th><td>PNG, app-scoped storage</td><td>Save individual captured frames for later review.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="takeaways" aria-labelledby="takeaways-title">
+        <h2 id="takeaways-title">Security takeaway</h2>
+        <p>The prototype illustrates why a familiar app interface is not enough to judge an Android app’s behavior. Its permissions, foreground services, stored files, and network activity reveal capabilities that the normal user flow may not explain.</p>
+        <p>The implementation captures screenshots rather than recording a continuous video. Its behavior also depends on Android’s screen capture approval, so the project demonstrates a consent boundary as well as the risk of accepting an invasive request from an apparently legitimate app.</p>
+      </section>
+    </article>
+
+    <div class="walkthrough-end"><a class="button button-outline" href="../../#project-screen-capture">Back to projects</a></div>
+  </main>
+  <footer class="site-footer container"><a class="footer-name" href="../../">Eugene<span class="accent">.</span> <span class="muted">/ eeugenewyj</span></a><span class="footer-availability"><span class="status-dot" aria-hidden="true"></span> Currently looking for internship opportunities</span><div class="footer-links"><a class="text-link" href="mailto:eugene.ong2002@gmail.com">Email me <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#mail"></use></svg></a><a class="text-link" href="#main">Back to top <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow-up"></use></svg></a></div></footer>
+</body>
+</html>
