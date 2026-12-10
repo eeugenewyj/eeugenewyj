@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111410">
+  <meta name="description" content="Secure File Share, an ICT2213 Applied Cryptography project using client-side AES-GCM encryption, RSA key wrapping, signed versions, and key rotation for access revocation.">
+  <title>Secure File Share — Eugene’s Projects</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/ctfs.css">
+  <link rel="stylesheet" href="../../assets/projects.css">
+  <script src="../../assets/script.js" defer></script>
+</head>
+<body class="project-case">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="../../" aria-label="Eugene, home"><span class="wordmark-symbol" aria-hidden="true">e<span>.</span></span><span>eeugenewyj<span class="wordmark-slash"> /</span></span></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="../../#projects" aria-current="page">Projects</a><a href="../../#ctfs">CTFs</a><a href="../../#experience">Experience</a><a href="../../#toolkit">Tookits</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-social" href="https://github.com/eeugenewyj" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg></a>
+        <a class="header-social" href="https://www.linkedin.com/in/eugenewyj/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#linkedin"></use></svg></a>
+        <a class="resume-button" aria-label="Download résumé" href="../../assets/documents/resume-eugene.pdf" download="Eugene-Resume.pdf"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#download"></use></svg><span><span class="resume-long-label">Download </span>résumé</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false" hidden><svg class="icon menu-icon" aria-hidden="true"><use href="../../assets/icons.svg#menu"></use></svg><svg class="icon close-icon" aria-hidden="true"><use href="../../assets/icons.svg#close"></use></svg></button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" hidden><svg class="icon theme-sun" aria-hidden="true"><use href="../../assets/icons.svg#sun"></use></svg><svg class="icon theme-moon" aria-hidden="true"><use href="../../assets/icons.svg#moon"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="container walkthrough-main" id="main">
+    <a class="text-link case-back" href="../../#project-secure-file-share">Back to projects</a>
+    <div class="walkthrough-hero">
+      <p class="eyebrow">SCHOOL PROJECT / ICT2213 APPLIED CRYPTOGRAPHY</p>
+      <h1>Secure File Share<span class="accent">.</span></h1>
+      <p class="walkthrough-deck">Sharing encrypted files through recipient-specific keys, signed versions, and access revocation with key rotation.</p>
+      <div class="tags"><span>Hybrid encryption</span><span>AES-GCM</span><span>RSA</span><span>Key management</span></div>
+      <div class="project-actions"><a class="button button-primary" href="https://github.com/eeugenewyj/ICT2213-Applied-Cryptography" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>View source code</a><a class="text-link" href="#workflow">Explore the encryption flow</a></div>
+    </div>
+
+    <article class="walkthrough-layout walkthrough-content" aria-label="Secure File Share project overview">
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">The project</h2>
+        <p>Secure File Share is an ICT2213 Applied Cryptography project exploring how encryption, authentication, and access control work together in a file-sharing application.</p>
+        <p>A Python CLI encrypts file contents before upload. The Flask API stores ciphertext, wrapped file keys, and signed version records in PostgreSQL. Authorized recipients recover the file key with their local private key, then decrypt the contents on their own machine.</p>
+        <figure class="audit-visual" aria-labelledby="file-share-diagram-title"><figcaption id="file-share-diagram-title">CRYPTOGRAPHIC DESIGN / BEFORE UPLOAD</figcaption><div class="audit-visual-lanes"><div><span>File contents</span><strong>AES-256-GCM</strong><small>A random 256-bit file key protects the contents. Each encryption uses a fresh random nonce.</small></div><div><span>Recipient access</span><strong>RSA-2048 OAEP</strong><small>The file key is encrypted separately with each authorized recipient’s public key.</small></div></div><div class="audit-visual-output"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#file"></use></svg><div><strong>Encrypted, signed storage</strong><small>The server stores encrypted contents and wrapped keys, and verifies RSA-PSS signatures over the ciphertext hash and timestamp.</small></div></div></figure>
+      </section>
+
+      <section id="workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">From a local file to a shared ciphertext</h2>
+        <ol class="project-flow" aria-label="Secure File Share encryption sequence">
+          <li><strong>Encrypt locally</strong><span>Generate a file key and encrypt the contents with AES-GCM.</span></li>
+          <li><strong>Wrap the key</strong><span>Encrypt the file key with the recipient’s RSA public key.</span></li>
+          <li><strong>Sign and upload</strong><span>Sign the ciphertext hash and timestamp; submit the encrypted file and metadata.</span></li>
+          <li><strong>Verify and decrypt</strong><span>The recipient checks the signature, unwraps the key, and decrypts locally.</span></li>
+        </ol>
+        <p>The server verifies a submitted signature before storing a version. On download, the client checks the ciphertext hash and signature metadata before decrypting. Missing or invalid signature metadata stops the download workflow.</p>
+      </section>
+
+      <section id="primitives" aria-labelledby="primitives-title">
+        <h2 id="primitives-title">What each cryptographic layer does</h2>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Mechanism</th><th scope="col">Role in the implementation</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AES-256-GCM</th><td>Authenticated encryption of file contents with a random file key and a fresh 12-byte nonce.</td></tr>
+            <tr><th scope="row">RSA-2048 OAEP / SHA-256</th><td>Wrap the file key for each recipient without sharing their private key.</td></tr>
+            <tr><th scope="row">RSA-PSS / SHA-256</th><td>Sign a payload containing the ciphertext’s SHA-256 hash and a timestamp for each version.</td></tr>
+            <tr><th scope="row">Argon2id</th><td>Hash account passwords before storing them.</td></tr>
+            <tr><th scope="row">JWT</th><td>Authenticate API requests after login.</td></tr>
+            <tr><th scope="row">HTTPS</th><td>Protect client/server transport, with certificate verification enabled by default in the CLI.</td></tr>
+          </tbody>
+        </table></div>
+        <p>File encryption happens in the client. The server receives public keys and recipient-wrapped file keys; the private keys and unwrapped file keys stay on the client.</p>
+      </section>
+
+      <section id="access" aria-labelledby="access-title">
+        <h2 id="access-title">Granting access and rotating keys</h2>
+        <dl class="project-decisions">
+          <div><dt>Share a key, not a private key</dt><dd>To grant access, the owner retrieves the recipient’s public key and creates another RSA-wrapped copy of the existing file key. The encrypted file contents can remain unchanged.</dd></div>
+          <div><dt>Rotate the file key on revocation</dt><dd>The owner decrypts the current file locally, creates a fresh AES key, re-encrypts the contents, and wraps the new key for the remaining users. The server checks that the supplied key entries match those remaining recipients before accepting the signed version.</dd></div>
+          <div><dt>Reject requests built from an old version</dt><dd>Updates, grants, and revocations include the version the client fetched. The server compares it with the latest version and returns HTTP 409 if it has changed, prompting the client to retrieve the current state and retry.</dd></div>
+          <div><dt>Keep private keys local</dt><dd>Each user’s RSA private key is stored in an encrypted PKCS#8 file protected by a passphrase. Registration checks for an existing key and avoids replacing it, including when an account registration is rejected.</dd></div>
+        </dl>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">Tech stack</h2>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Technology</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Client</th><td>Python, Requests</td><td>CLI commands, local key handling, encryption, and API communication.</td></tr>
+            <tr><th scope="row">Cryptography</th><td>cryptography, argon2-cffi</td><td>AES-GCM, RSA-OAEP, RSA-PSS, private-key serialization, and password hashing.</td></tr>
+            <tr><th scope="row">API</th><td>Flask, Flask-JWT-Extended</td><td>Account authentication, encrypted file operations, and access management.</td></tr>
+            <tr><th scope="row">Persistence</th><td>PostgreSQL, Flask-SQLAlchemy</td><td>Users, encrypted files, recipient key entries, and signed version records.</td></tr>
+            <tr><th scope="row">Environment &amp; tests</th><td>Docker Compose, unittest</td><td>API/database setup and isolated security regression checks.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="validation" aria-labelledby="validation-title">
+        <h2 id="validation-title">Validation and lessons learned</h2>
+        <p>The repository includes regression tests for stale operations after rotation, required version numbers, private-key handling during registration, missing signature metadata, and the client’s update, grant, revoke, and download workflow. A separate demonstration script inspects stored ciphertext and wrapped keys in the database.</p>
+        <p>The key lesson is that encrypted storage still depends on careful access and key management. Rotating a key protects the new encrypted version; it cannot retract plaintext or keys a recipient previously saved.</p>
+        <p>The API remains a trusted public-key directory, and filenames, access lists, and version metadata are visible to the server. This is a course prototype demonstrating the cryptographic workflow and its trust boundaries.</p>
+      </section>
+    </article>
+
+    <div class="walkthrough-end"><a class="button button-outline" href="../../#project-secure-file-share">Back to projects</a><a class="text-link" href="https://github.com/eeugenewyj/ICT2213-Applied-Cryptography" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>Explore the repository</a></div>
+  </main>
+  <footer class="site-footer container"><a class="footer-name" href="../../">Eugene<span class="accent">.</span> <span class="muted">/ eeugenewyj</span></a><span class="footer-availability"><span class="status-dot" aria-hidden="true"></span> Currently looking for internship opportunities</span><div class="footer-links"><a class="text-link" href="mailto:eugene.ong2002@gmail.com">Email me <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#mail"></use></svg></a><a class="text-link" href="#main">Back to top <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow-up"></use></svg></a></div></footer>
+</body>
+</html>
