@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111410">
+  <meta name="description" content="VeriTrace, an ICT3215 digital forensics project: local AI-assisted testimony verification against Windows artefacts, with traceable evidence and offline reporting.">
+  <title>VeriTrace — Eugene’s Projects</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="stylesheet" href="../../assets/ctfs.css">
+  <link rel="stylesheet" href="../../assets/projects.css">
+  <script src="../../assets/script.js" defer></script>
+</head>
+<body class="project-case">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="../../" aria-label="Eugene, home"><span class="wordmark-symbol" aria-hidden="true">e<span>.</span></span><span>eeugenewyj<span class="wordmark-slash"> /</span></span></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="../../#projects" aria-current="page">Projects</a><a href="../../#ctfs">CTFs</a><a href="../../#experience">Experience</a><a href="../../#toolkit">Tookits</a>
+      </nav>
+      <div class="header-actions">
+        <a class="header-social" href="https://github.com/eeugenewyj" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg></a>
+        <a class="header-social" href="https://www.linkedin.com/in/eugenewyj/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#linkedin"></use></svg></a>
+        <a class="resume-button" aria-label="Download résumé" href="../../assets/documents/resume-eugene.pdf" download="Eugene-Resume.pdf"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#download"></use></svg><span><span class="resume-long-label">Download </span>résumé</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false" hidden><svg class="icon menu-icon" aria-hidden="true"><use href="../../assets/icons.svg#menu"></use></svg><svg class="icon close-icon" aria-hidden="true"><use href="../../assets/icons.svg#close"></use></svg></button>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" hidden><svg class="icon theme-sun" aria-hidden="true"><use href="../../assets/icons.svg#sun"></use></svg><svg class="icon theme-moon" aria-hidden="true"><use href="../../assets/icons.svg#moon"></use></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="container walkthrough-main" id="main">
+    <a class="text-link case-back" href="../../#project-veritrace">Back to projects</a>
+    <div class="walkthrough-hero">
+      <p class="eyebrow">SCHOOL PROJECT / ICT3215 DIGITAL FORENSICS</p>
+      <h1>VeriTrace<span class="accent">.</span></h1>
+      <p class="walkthrough-deck">Connecting what someone says happened with the traces left in acquired Windows evidence.</p>
+      <div class="tags"><span>Digital forensics</span><span>Python</span><span>Local LLM</span><span>Evidence verification</span></div>
+      <div class="project-actions"><a class="button button-primary" href="https://github.com/eeugenewyj/ICT3215-VeriTrace" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>View source code</a><a class="text-link" href="#demo">Watch the demo</a></div>
+    </div>
+
+    <article class="walkthrough-layout walkthrough-content" aria-label="VeriTrace project overview">
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">The problem</h2>
+        <p>A statement such as “I downloaded a file, opened it, and later deleted it” contains several separate claims. Checking each one requires finding relevant artefacts, interpreting timestamps, and understanding what those records can actually establish.</p>
+        <p>VeriTrace is a backend prototype for that investigation workflow. A local language model extracts atomic claims from testimony, requests forensic parsing and bounded evidence searches, and returns assessments with citations. The investigator reviews the evidence and makes the final decision.</p>
+      </section>
+
+      <section id="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">Project demonstration</h2>
+        <figure class="project-demo">
+          <div class="ctf-video project-video" data-project-video="veritrace" data-video-title="VeriTrace project demonstration" data-video-heading="VeriTrace" data-video-label="Watch the project demo"><div class="video-pending"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#play"></use></svg><strong>VeriTrace</strong><a href="https://youtu.be/xLC2KTTXEK0" target="_blank" rel="noopener noreferrer">Watch the demo on YouTube</a></div></div>
+          <figcaption><span>ICT3215 Digital Forensics — VeriTrace</span><a data-video-link="veritrace" href="https://youtu.be/xLC2KTTXEK0" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></figcaption>
+        </figure>
+      </section>
+
+      <section id="workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">How it works</h2>
+        <ol class="project-flow" aria-label="VeriTrace processing sequence">
+          <li><strong>Register the case</strong><span>Inventory the supplied evidence, record its hashes, and prepare working copies.</span></li>
+          <li><strong>Extract claims</strong><span>Split testimony into activities, targets, and time references while retaining the original text.</span></li>
+          <li><strong>Query artefacts</strong><span>Parse configured sources and search normalized records through bounded tools.</span></li>
+          <li><strong>Review the report</strong><span>Read assessments alongside citations, coverage, and processing limitations.</span></li>
+        </ol>
+        <p>The pipeline separates claim extraction from evidence verification. Records are normalized into a SQLite index, while the original parser output is retained. Citation checks bind each cited record to the current case and to evidence returned for that claim.</p>
+        <p>Assessments can be <strong>supported</strong>, <strong>contradicted</strong>, <strong>unverified</strong>, or <strong>inconclusive</strong>. The absence of a matching record does not automatically contradict a statement; missing, failed, or unsupported sources remain visible in the coverage report.</p>
+      </section>
+
+      <section id="artefacts" aria-labelledby="artefacts-title">
+        <h2 id="artefacts-title">Windows artefacts in scope</h2>
+        <p>Six adapter families connect acquired Windows 10 artefacts to the verification workflow. Each family uses a configured parser and preserves source identity.</p>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Artefact family</th><th scope="col">Parser</th><th scope="col">Investigation context</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Edge History &amp; downloads</th><td>Hindsight</td><td>Recorded browser visits and download activity.</td></tr>
+            <tr><th scope="row">LNK shortcuts</th><td>LECmd</td><td>Shortcut targets, paths, and associated metadata.</td></tr>
+            <tr><th scope="row">Jump Lists</th><td>JLECmd</td><td>Application-associated recent items and access context.</td></tr>
+            <tr><th scope="row">Prefetch</th><td>PECmd</td><td>Program execution context and recorded run times.</td></tr>
+            <tr><th scope="row">UserAssist</th><td>RECmd + UserAssist plugin</td><td>Decoded per-user application interaction records.</td></tr>
+            <tr><th scope="row">Recycle Bin metadata</th><td>RBCmd</td><td>Original paths and recorded deletion metadata.</td></tr>
+          </tbody>
+        </table></div>
+        <p>These traces need interpretation together. A recent-item record can provide context for a file-opening claim without independently proving who performed the action.</p>
+      </section>
+
+      <section id="engineering" aria-labelledby="engineering-title">
+        <h2 id="engineering-title">Engineering decisions</h2>
+        <dl class="project-decisions">
+          <div><dt>Preserve the evidence trail</dt><dd>Original inputs are hashed before and after processing, and external parsers operate on copies. Parser versions and dependencies are pinned by hash. The report links assessments to retained records and parser-output locations.</dd></div>
+          <div><dt>Keep model actions bounded</dt><dd>The model uses registered extraction and search tools. It cannot choose arbitrary executables, run shell commands, or submit unrestricted SQL. Retrieval limits and context-budget checks make incomplete processing explicit.</dd></div>
+          <div><dt>Retain uncertainty and time scope</dt><dd>Claims preserve their source text, denials, and uncertainty. Calendar and clock checks use the case’s source timezone, helping avoid treating a matching clock time on a different day as evidence for the stated occurrence.</dd></div>
+          <div><dt>Make the result reviewable offline</dt><dd>A self-contained HTML report presents the testimony, interpretations, assessments, evidence citations, and source coverage. Structured JSON, a SQLite evidence index, and tool-call logs retain the supporting audit trail.</dd></div>
+        </dl>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">Tech stack</h2>
+        <div class="walkthrough-table-wrap"><table>
+          <thead><tr><th scope="col">Component</th><th scope="col">Technology</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Application</th><td>Python 3.12, uv</td><td>CLI, case orchestration, parser adapters, and packaging.</td></tr>
+            <tr><th scope="row">Local inference</th><td>Ollama, Qwen3:8b, HTTPX</td><td>Claim extraction and evidence verification through a local model API.</td></tr>
+            <tr><th scope="row">Validation</th><td>Pydantic</td><td>Typed claims, tool inputs, records, and assessment schemas.</td></tr>
+            <tr><th scope="row">Evidence storage</th><td>SQLite</td><td>Normalized records and constrained evidence retrieval.</td></tr>
+            <tr><th scope="row">Reporting &amp; tests</th><td>Jinja2, pytest</td><td>Offline HTML reports and regression checks.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="status" aria-labelledby="status-title">
+        <h2 id="status-title">Current scope and validation</h2>
+        <p>The repository records acquired-sample field comparisons across all six parser families, local-model workflow checks, and regression tests for issues including denials, timestamp interpretation, citation identity, and retrieval limits.</p>
+        <p>These are development checks. Independent assessment review and broader semantic and attribution evaluation remain pending; no classification-accuracy or investigation-time improvement claim is made.</p>
+        <p>The current prototype accepts acquired artefact files through a case manifest. Direct disk-image ingestion, RAM analysis, and a browser interface are future extensions. Local inference keeps the model workflow on the investigator’s machine, while the report remains a starting point for human review.</p>
+        <p>For implementation details and the recorded validation scope, see the <a href="https://github.com/eeugenewyj/ICT3215-VeriTrace/blob/main/README.md" target="_blank" rel="noopener noreferrer">project README</a>, <a href="https://github.com/eeugenewyj/ICT3215-VeriTrace/blob/main/docs/manual.md" target="_blank" rel="noopener noreferrer">investigator manual</a>, and <a href="https://github.com/eeugenewyj/ICT3215-VeriTrace/blob/main/docs/implementation-status.md" target="_blank" rel="noopener noreferrer">implementation status</a>.</p>
+      </section>
+    </article>
+
+    <div class="walkthrough-end"><a class="button button-outline" href="../../#project-veritrace">Back to projects</a><a class="text-link" href="https://github.com/eeugenewyj/ICT3215-VeriTrace" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#github"></use></svg>Explore the repository</a></div>
+  </main>
+  <footer class="site-footer container"><a class="footer-name" href="../../">Eugene<span class="accent">.</span> <span class="muted">/ eeugenewyj</span></a><span class="footer-availability"><span class="status-dot" aria-hidden="true"></span> Currently looking for internship opportunities</span><div class="footer-links"><a class="text-link" href="mailto:eugene.ong2002@gmail.com">Email me <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#mail"></use></svg></a><a class="text-link" href="#main">Back to top <svg class="icon" aria-hidden="true"><use href="../../assets/icons.svg#arrow-up"></use></svg></a></div></footer>
+</body>
+</html>
